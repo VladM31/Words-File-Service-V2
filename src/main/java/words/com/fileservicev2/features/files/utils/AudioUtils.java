@@ -4,8 +4,10 @@ import ws.schild.jave.encode.AudioAttributes;
 import ws.schild.jave.encode.EncodingAttributes;
 import ws.schild.jave.info.MultimediaInfo;
 
-public class AudioUtils {
+public final class AudioUtils {
 
+    private AudioUtils() {
+    }
 
     public static EncodingAttributes toEncodingAttributes(MultimediaInfo info, int vbrQuality) {
         AudioAttributes audioAttr = new AudioAttributes();
@@ -20,5 +22,4 @@ public class AudioUtils {
         attr.setAudioAttributes(audioAttr);
         return attr;
     }
-
 }

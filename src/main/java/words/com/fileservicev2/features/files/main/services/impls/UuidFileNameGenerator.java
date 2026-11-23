@@ -1,12 +1,12 @@
 package words.com.fileservicev2.features.files.main.services.impls;
 
-import java.util.Random;
 import org.springframework.stereotype.Service;
 import words.com.fileservicev2.features.files.main.services.FileNameGenerator;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Random;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 
@@ -23,13 +23,11 @@ class UuidFileNameGenerator implements FileNameGenerator {
         builder.append(LocalDateTime.now(zoneId).format(dateTimeFormatter));
         builder.append(UUID.randomUUID().toString().replaceAll("-", ""));
 
-
         ran.ints()
                 .limit(Math.round(builder.length() * 35.0 / 100.0))
                 .map(i -> Math.abs(i % builder.length()))
                 .distinct()
                 .forEach(i -> builder.setCharAt(i, Character.toUpperCase(builder.charAt(i))));
-
 
         return builder.toString();
     }

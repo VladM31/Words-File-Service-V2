@@ -4,7 +4,7 @@ import java.io.IOException;
 
 public interface ImageContentAnalyzer {
 
-    boolean isUnValid(byte[] imageBytes, String format) throws IOException;
+    boolean isInvalid(byte[] imageBytes, String format) throws IOException;
 
     String getName();
 }

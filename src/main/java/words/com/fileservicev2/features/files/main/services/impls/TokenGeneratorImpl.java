@@ -1,11 +1,11 @@
 package words.com.fileservicev2.features.files.main.services.impls;
 
-import words.com.fileservicev2.features.shared.utils.AppUtils;
-import words.com.fileservicev2.configs.props.FileStorageProps;
 import org.springframework.stereotype.Service;
+import words.com.fileservicev2.configs.props.FileStorageProps;
 import words.com.fileservicev2.features.files.main.exceptions.ExpiredTokenException;
 import words.com.fileservicev2.features.files.main.exceptions.InvalidTokenException;
 import words.com.fileservicev2.features.files.main.services.TokenGenerator;
+import words.com.fileservicev2.features.shared.utils.AppUtils;
 
 import javax.crypto.AEADBadTagException;
 import javax.crypto.Cipher;
@@ -29,13 +29,15 @@ class TokenGeneratorImpl implements TokenGenerator {
     private static final String CIPHER = "AES/GCM/NoPadding";
     private static final int GCM_TAG_BITS = 128;     // 16 байт тега
     private static final int IV_LEN = 12;            // 12 байт nonce (рекомендовано для GCM)
+    private static final int VERSION_LEN = 1;
+    private static final int EXPIRY_LEN = Long.BYTES;
+    private static final int TAG_LEN = GCM_TAG_BITS / Byte.SIZE;
     private static final byte VERSION = 0x01;        // версия формата токена
 
     private static final Base64.Encoder B64U_ENC = Base64.getUrlEncoder().withoutPadding();
     private static final Base64.Decoder B64U_DEC = Base64.getUrlDecoder();
     private static final SecureRandom RNG = new SecureRandom();
     private final byte[] key;
-
 
     TokenGeneratorImpl(FileStorageProps fileStorageProps) throws IOException, NoSuchAlgorithmException {
         var keyPath = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.tokenKeyPath());
@@ -69,7 +71,7 @@ class TokenGeneratorImpl implements TokenGenerator {
             throw new InvalidTokenException("Malformed base64url");
         }
 
-        if (raw.length < 1 + 8 + IV_LEN + 16) {
+        if (raw.length < VERSION_LEN + EXPIRY_LEN + IV_LEN + TAG_LEN) {
             throw new InvalidTokenException("Token too short");
         }
 
@@ -124,7 +126,7 @@ class TokenGeneratorImpl implements TokenGenerator {
             byte[] pt = plaintext.getBytes(StandardCharsets.UTF_8);
             byte[] ct = cipher.doFinal(pt);
 
-            ByteBuffer buf = ByteBuffer.allocate(1 + 8 + IV_LEN + ct.length);
+            ByteBuffer buf = ByteBuffer.allocate(VERSION_LEN + EXPIRY_LEN + IV_LEN + ct.length);
             buf.put(VERSION);
             buf.putLong(expiryEpochSeconds);
             buf.put(iv);

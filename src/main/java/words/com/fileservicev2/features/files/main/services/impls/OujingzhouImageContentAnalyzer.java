@@ -31,7 +31,7 @@ class OujingzhouImageContentAnalyzer implements ImageContentAnalyzer {
     }
 
     @Override
-    public boolean isUnValid(byte[] imageBytes, String format) throws IOException {
+    public boolean isInvalid(byte[] imageBytes, String format) throws IOException {
         if (!Files.exists(directory)) {
             Files.createDirectories(directory);
         }

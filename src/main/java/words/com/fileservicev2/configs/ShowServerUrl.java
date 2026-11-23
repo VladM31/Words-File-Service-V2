@@ -1,25 +1,27 @@
 package words.com.fileservicev2.configs;
 
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.core.env.Environment;
+import org.springframework.boot.autoconfigure.web.ServerProperties;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class ShowServerUrl implements CommandLineRunner {
-    private static final Logger LOG = LoggerFactory.getLogger(ShowServerUrl.class);
-    private final Environment env;
+    private static final String DEFAULT_HOST = "localhost";
+    private static final int DEFAULT_PORT = 8080;
+
+    private final ServerProperties serverProperties;
 
     @Override
-    public void run(String... args) throws Exception {
-        String serverAddress = env.getProperty("server.address", "localhost");
-        String serverPort = env.getProperty("server.port", "8080");
-        String contextPath = env.getProperty("server.servlet.context-path", "");
+    public void run(String... args) {
+        var address = serverProperties.getAddress();
+        var host = address == null ? DEFAULT_HOST : address.getHostAddress();
+        var port = serverProperties.getPort() == null ? DEFAULT_PORT : serverProperties.getPort();
+        var contextPath = serverProperties.getServlet().getContextPath();
 
-        String serverUrl = String.join("", "http://", serverAddress, ":", serverPort, contextPath);
-        LOG.info("\n\nServer url: {}\n", serverUrl);
+        log.info("\n\nServer url: http://{}:{}{}\n", host, port, contextPath == null ? "" : contextPath);
     }
 }

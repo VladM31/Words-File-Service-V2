@@ -26,13 +26,12 @@ import java.util.Set;
 
 import static words.com.fileservicev2.features.files.utils.ImageUtils.resizeImage;
 
-
 @Slf4j
 @Component
 class ImageUploadStrategy implements FileUploadStrategy {
     private static final String OUTPUT_FORMAT = ImageUtils.WEBP_FORMAT;
+    private static final double OUTPUT_QUALITY = 0.75;
     private static final Set<String> SUPPORTED_EXTENSIONS = Set.of("jpg", "jpeg", "png", OUTPUT_FORMAT);
-
 
     private final int imageUploadMaxDimension;
     private final FileNameGenerator fileNameGenerator;
@@ -62,13 +61,13 @@ class ImageUploadStrategy implements FileUploadStrategy {
         if (image == null) {
             throw new ImageUploadException("Invalid image file.");
         }
-        BufferedImage resizedImage = resizeImage(image, imageUploadMaxDimension, 0.75);
+        BufferedImage resizedImage = resizeImage(image, imageUploadMaxDimension, OUTPUT_QUALITY);
 
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         ImageIO.write(resizedImage, OUTPUT_FORMAT, baos);
 
         for (ImageContentAnalyzer imageContentAnalyzer : imageContentAnalyzers) {
-            if (imageContentAnalyzer.isUnValid(baos.toByteArray(), OUTPUT_FORMAT)) {
+            if (imageContentAnalyzer.isInvalid(baos.toByteArray(), OUTPUT_FORMAT)) {
                 log.warn("Image content is invalid according to analyzer: {}", imageContentAnalyzer.getName());
                 throw new ImageUploadException("Image content is invalid.");
             }
@@ -95,6 +94,5 @@ class ImageUploadStrategy implements FileUploadStrategy {
     public FileDirectory getFileDirectory() {
         return FileDirectory.IMAGE;
     }
-
 
 }

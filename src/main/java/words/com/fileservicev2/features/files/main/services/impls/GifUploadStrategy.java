@@ -63,7 +63,7 @@ class GifUploadStrategy implements FileUploadStrategy {
         var content = inputStream.readAllBytes();
 
         for (ImageContentAnalyzer imageContentAnalyzer : imageContentAnalyzers) {
-            if (imageContentAnalyzer.isUnValid(content, SUPPORTED_EXTENSION)) {
+            if (imageContentAnalyzer.isInvalid(content, SUPPORTED_EXTENSION)) {
                 log.warn("Image content is invalid according to analyzer: {}", imageContentAnalyzer.getName());
                 throw new ImageUploadException("Image content is invalid.");
             }
@@ -111,7 +111,6 @@ class GifUploadStrategy implements FileUploadStrategy {
             throw new GifUploadException("Error while work with gif", e);
         }
     }
-
 
     @Override
     public Set<String> getSupportedExtensions() {

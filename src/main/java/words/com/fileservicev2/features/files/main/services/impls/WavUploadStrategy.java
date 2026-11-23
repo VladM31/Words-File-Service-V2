@@ -68,7 +68,6 @@ class WavUploadStrategy implements FileUploadStrategy {
             Path outputPath = directory.resolve(newFileName);
             Files.createDirectories(outputPath.getParent());
 
-
             EncodingAttributes attr = AudioUtils.toEncodingAttributes(info, VBR_QUALITY);
 
             encoder.encode(multimediaObject, outputPath.toFile(), attr);
@@ -79,7 +78,6 @@ class WavUploadStrategy implements FileUploadStrategy {
             throw new IOException("Failed to convert and upload WAV file to MP3", e);
         }
     }
-
 
     @Override
     public Set<String> getSupportedExtensions() {

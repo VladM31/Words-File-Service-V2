@@ -1,8 +1,7 @@
 package words.com.fileservicev2.configs;
 
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -10,15 +9,14 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 
 import java.util.stream.Collectors;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class EndPointsRunner implements CommandLineRunner {
-    private static final Logger LOG = LoggerFactory.getLogger(EndPointsRunner.class);
     private final RequestMappingHandlerMapping requestMappingHandlerMapping;
 
     @Override
-    public void run(String... args) throws Exception {
-
+    public void run(String... args) {
         var message = requestMappingHandlerMapping
                 .getHandlerMethods()
                 .keySet()
@@ -28,23 +26,22 @@ public class EndPointsRunner implements CommandLineRunner {
                         rmi.getPatternValues().stream().findFirst().orElseThrow()
                 ))
                 .filter(webMapDetails -> webMapDetails.method() != null)
-                .sorted(WebMapDetails::compareTo)
-                .map(wmd -> "%-6s %s".formatted(wmd.method(), wmd.path()))
+                .sorted()
+                .map(details -> "%-6s %s".formatted(details.method(), details.path()))
                 .collect(Collectors.joining("\n"));
 
-        LOG.info("Endpoints:\n\n{}\n", message);
+        log.info("Endpoints:\n\n{}\n", message);
     }
 
-    record WebMapDetails(RequestMethod method, String path) implements Comparable<WebMapDetails> {
+    private record WebMapDetails(RequestMethod method, String path) implements Comparable<WebMapDetails> {
         @Override
-        public int compareTo(WebMapDetails o) {
-            var methodCompare = method.compareTo(o.method);
-
+        public int compareTo(WebMapDetails other) {
+            var methodCompare = method.compareTo(other.method);
             if (methodCompare != 0) {
                 return methodCompare;
             }
 
-            return path.compareTo(o.path);
+            return path.compareTo(other.path);
         }
     }
 }

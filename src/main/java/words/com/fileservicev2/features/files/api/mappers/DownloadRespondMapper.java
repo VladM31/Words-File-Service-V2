@@ -11,7 +11,6 @@ import words.com.fileservicev2.features.files.main.models.DownloadResult;
 @Component
 public class DownloadRespondMapper {
 
-
     public ResponseEntity<Resource> toResponseEntity(DownloadResult result) {
         ByteArrayResource resource = new ByteArrayResource(result.content());
         return ResponseEntity.ok()
