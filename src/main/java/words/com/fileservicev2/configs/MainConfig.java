@@ -4,16 +4,21 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import words.backend.authmodule.configs.WordSecurityMainConfig;
+import words.com.fileservicev2.configs.props.AudioGenerationProps;
+import words.com.fileservicev2.configs.props.FileStorageProps;
+import words.com.fileservicev2.configs.props.ImageUploadProps;
 import words.com.fileservicev2.db.daos.impls.DaoConfig;
 import words.com.fileservicev2.domain.services.impls.DomainServiceConfig;
 import words.com.fileservicev2.net.clients.impls.NetClientConfig;
 import words.com.subscribevalidationmodule.configs.SubscriptionModulMainConfig;
 
 @Configuration
+@EnableConfigurationProperties({FileStorageProps.class, ImageUploadProps.class, AudioGenerationProps.class})
 @Import(
         {
                 SubscriptionModulMainConfig.class,

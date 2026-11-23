@@ -40,3 +40,4 @@ build/
 /src/main/resources/application-hide.properties
 /src/main/resources/application-hide.properties
 /build_jar.txt
+/.env

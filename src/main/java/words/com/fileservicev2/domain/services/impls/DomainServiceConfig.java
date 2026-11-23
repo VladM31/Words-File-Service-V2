@@ -1,7 +1,8 @@
 package words.com.fileservicev2.domain.services.impls;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
+import words.com.fileservicev2.configs.props.FileStorageProps;
+import words.com.fileservicev2.configs.props.ImageUploadProps;
 import words.com.fileservicev2.db.daos.FileMetadataDao;
 import words.com.fileservicev2.domain.mappers.AudioGeneratorMapper;
 import words.com.fileservicev2.domain.mappers.FileDirectionMapper;
@@ -25,64 +26,52 @@ public class DomainServiceConfig {
 
     @Bean
     UploadService imageUploadService(
-            @Value("${server.image.upload.max-dimension}")
-            int imageUploadMaxDimension,
+            ImageUploadProps imageUploadProps,
+            FileStorageProps fileStorageProps,
             FileNameGenerator fileNameGenerator,
-            @Value("${server.image.upload.directory}")
-            String directoryPath,
             List<ImageContentAnalyzer> imageContentAnalyzers
     ) {
-        Path directory = Path.of(AppUtils.getFilePrefixByOs() + directoryPath);
-        return new ImageUploadService(imageUploadMaxDimension, fileNameGenerator, directory, imageContentAnalyzers);
+        Path directory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.imagesDirectory());
+        return new ImageUploadService(imageUploadProps.maxDimension(), fileNameGenerator, directory, imageContentAnalyzers);
     }
 
     @Bean
     UploadService gifUploadService(
-            @Value("${server.image.upload.max-dimension}")
-            int imageUploadMaxDimension,
+            ImageUploadProps imageUploadProps,
+            FileStorageProps fileStorageProps,
             FileNameGenerator fileNameGenerator,
-            @Value("${server.image.upload.directory}")
-            String directoryPath,
             List<ImageContentAnalyzer> imageContentAnalyzers
     ) {
-        Path directory = Path.of(AppUtils.getFilePrefixByOs() + directoryPath);
-        return new GifUploadService(imageUploadMaxDimension, fileNameGenerator, directory, imageContentAnalyzers);
+        Path directory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.imagesDirectory());
+        return new GifUploadService(imageUploadProps.maxDimension(), fileNameGenerator, directory, imageContentAnalyzers);
     }
 
     @Bean
     UploadService mp3UploadService(
-            FileNameGenerator fileNameGenerator,
-            @Value("${server.audio.upload.directory}")
-            String directoryPath,
-            @Value("${server.temp-audio.upload.directory}")
-            String tempDirectoryPath
+            FileStorageProps fileStorageProps,
+            FileNameGenerator fileNameGenerator
     ) {
-        Path directory = Path.of(AppUtils.getFilePrefixByOs() + directoryPath);
-        Path tempDirectory = Path.of(AppUtils.getFilePrefixByOs() + tempDirectoryPath);
+        Path directory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.audiosDirectory());
+        Path tempDirectory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.tempAudiosDirectory());
         return new Mp3UploadService(fileNameGenerator, directory, tempDirectory);
     }
 
     @Bean
     ImageContentAnalyzer oujingzhouImageContentAnalyzer(
-            @Value("${server.oujingzhou.upload.directory}")
-            String directoryPath,
-            @Value("${server.image.upload.valid-probability}")
-            float minPornProbability
+            FileStorageProps fileStorageProps,
+            ImageUploadProps imageUploadProps
     ) {
-        Path directory = Path.of(AppUtils.getFilePrefixByOs() + directoryPath);
-        return new OujingzhouImageContentAnalyzer(directory, minPornProbability);
+        Path directory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.oujingzhouDirectory());
+        return new OujingzhouImageContentAnalyzer(directory, imageUploadProps.validProbability());
     }
 
     @Bean
     UploadService walUploadService(
-            FileNameGenerator fileNameGenerator,
-            @Value("${server.audio.upload.directory}")
-            String directoryPath,
-            @Value("${server.temp-audio.upload.directory}")
-            String tempDirectoryPath
+            FileStorageProps fileStorageProps,
+            FileNameGenerator fileNameGenerator
     ) {
-        Path directory = Path.of(AppUtils.getFilePrefixByOs() + directoryPath);
-        Path tempDirectory = Path.of(AppUtils.getFilePrefixByOs() + tempDirectoryPath);
+        Path directory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.audiosDirectory());
+        Path tempDirectory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.tempAudiosDirectory());
         return new WavUploadService(fileNameGenerator, directory, tempDirectory);
     }
 
@@ -105,10 +94,9 @@ public class DomainServiceConfig {
 
     @Bean
     TokenGenerator tokenGeneratorImpl(
-            @Value("${server.token-key.path}")
-            String tokenKeyPath
+            FileStorageProps fileStorageProps
     ) throws IOException, NoSuchAlgorithmException {
-        Path tokenKey = Path.of(AppUtils.getFilePrefixByOs() + tokenKeyPath);
+        Path tokenKey = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.tokenKeyPath());
         return new TokenGeneratorImpl(tokenKey);
     }
 
@@ -127,18 +115,15 @@ public class DomainServiceConfig {
 
     @Bean
     AudioGenerator audioGeneratorImpl(
+            FileStorageProps fileStorageProps,
             AudioGeneratorMapper audioGeneratorMapper,
             AudioGenerateClient audioGenerateClient,
             FileNameGenerator fileNameGenerator,
-            @Value("${server.audio.upload.directory}")
-            String directoryPath,
-            @Value("${server.temp-audio.upload.directory}")
-            String tempDirectoryPath,
             FileMetadataDao fileMetadataDao,
             FileMetadataMapper fileMetadataMapper
     ) {
-        Path directory = Path.of(AppUtils.getFilePrefixByOs() + directoryPath);
-        Path tempDirectory = Path.of(AppUtils.getFilePrefixByOs() + tempDirectoryPath);
+        Path directory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.audiosDirectory());
+        Path tempDirectory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.tempAudiosDirectory());
         return new AudioGeneratorImpl(
                 audioGeneratorMapper,
                 audioGenerateClient,
