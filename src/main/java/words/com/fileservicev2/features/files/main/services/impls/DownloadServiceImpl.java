@@ -3,7 +3,7 @@ package words.com.fileservicev2.features.files.main.services.impls;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import words.backend.authmodule.net.models.Role;
+import ua.nure.words.gateway.userctx.Role;
 import words.com.fileservicev2.features.files.db.daos.FileMetadataDao;
 import words.com.fileservicev2.features.files.db.entities.FileMetadataEntity;
 import words.com.fileservicev2.features.files.db.searches.FileMetadataSearch;

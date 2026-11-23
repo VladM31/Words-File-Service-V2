@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
-import words.backend.authmodule.net.models.User;
+import ua.nure.words.gateway.userctx.User;
 import words.com.fileservicev2.features.files.db.daos.FileMetadataDao;
 import words.com.fileservicev2.features.files.main.exceptions.UploadFileException;
 import words.com.fileservicev2.features.files.main.mappers.FileMetadataMapper;

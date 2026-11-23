@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import words.backend.authmodule.net.models.User;
+import ua.nure.words.gateway.userctx.User;
 import words.com.fileservicev2.features.files.api.mappers.DownloadRespondMapper;
 import words.com.fileservicev2.features.files.main.models.DownloadFilter;
 import words.com.fileservicev2.features.files.main.services.DownloadService;
@@ -22,7 +22,7 @@ public class DownloadController {
 
     @GetMapping("/{fileName}")
     public ResponseEntity<Resource> download(
-            @AuthenticationPrincipal User user,
+            @AuthenticationPrincipal(expression = "user") User user,
             @PathVariable String fileName
     ) {
         var filter = DownloadFilter.builder()

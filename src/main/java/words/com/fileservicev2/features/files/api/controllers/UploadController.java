@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import words.backend.authmodule.net.models.User;
+import ua.nure.words.gateway.userctx.User;
 import words.com.fileservicev2.features.files.api.mappers.UploadRespondMapper;
 import words.com.fileservicev2.features.files.api.responds.UploadRespond;
 import words.com.fileservicev2.features.files.main.services.UploadService;
@@ -28,7 +28,7 @@ public class UploadController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public UploadRespond uploadFile(
-            @AuthenticationPrincipal User user,
+            @AuthenticationPrincipal(expression = "user") User user,
             @Parameter(
                     description = "File to upload",
                     required = true,

@@ -8,16 +8,13 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.client.RestClient;
-import words.backend.authmodule.configs.WordSecurityMainConfig;
 import words.com.fileservicev2.configs.props.AudioGenerationProps;
 import words.com.fileservicev2.configs.props.FileStorageProps;
 import words.com.fileservicev2.configs.props.ImageUploadProps;
 import words.com.fileservicev2.configs.props.SchedulersProps;
-import words.com.subscribevalidationmodule.configs.SubscriptionModulMainConfig;
 
 @Configuration
 @EnableAsync
@@ -27,10 +24,6 @@ import words.com.subscribevalidationmodule.configs.SubscriptionModulMainConfig;
         ImageUploadProps.class,
         AudioGenerationProps.class,
         SchedulersProps.class
-})
-@Import({
-        SubscriptionModulMainConfig.class,
-        WordSecurityMainConfig.class
 })
 public class MainConfig {
     private static final String BEARER_SCHEME = "bearerAuth";

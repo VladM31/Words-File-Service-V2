@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import words.backend.authmodule.net.models.User;
+import ua.nure.words.gateway.userctx.User;
 import words.com.fileservicev2.features.files.api.mappers.AudioGenerationRequestMapper;
 import words.com.fileservicev2.features.files.api.mappers.UploadRespondMapper;
 import words.com.fileservicev2.features.files.api.requests.AudioGenerationRequest;
@@ -24,7 +24,7 @@ public class AudioGenerationController {
 
     @PostMapping
     public UploadRespond generateAudio(
-            @AuthenticationPrincipal User user,
+            @AuthenticationPrincipal(expression = "user") User user,
             @Valid @RequestBody AudioGenerationRequest request
     ) {
         var speech = audioGenerationRequestMapper.toSpeechText(user, request);

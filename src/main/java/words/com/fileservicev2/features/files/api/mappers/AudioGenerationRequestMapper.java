@@ -1,7 +1,7 @@
 package words.com.fileservicev2.features.files.api.mappers;
 
 import org.springframework.stereotype.Component;
-import words.backend.authmodule.net.models.User;
+import ua.nure.words.gateway.userctx.User;
 import words.com.fileservicev2.features.files.api.requests.AudioGenerationRequest;
 import words.com.fileservicev2.features.files.main.models.SpeechText;
 

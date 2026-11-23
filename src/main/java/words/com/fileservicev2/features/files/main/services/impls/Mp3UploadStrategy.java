@@ -3,7 +3,7 @@ package words.com.fileservicev2.features.files.main.services.impls;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
-import words.backend.authmodule.net.models.User;
+import ua.nure.words.gateway.userctx.User;
 import words.com.fileservicev2.configs.props.FileStorageProps;
 import words.com.fileservicev2.features.files.main.enums.FileDirectory;
 import words.com.fileservicev2.features.files.main.exceptions.UploadFileException;

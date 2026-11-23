@@ -1,7 +1,7 @@
 package words.com.fileservicev2.features.files.main.models;
 
 import lombok.Builder;
-import words.backend.authmodule.net.models.User;
+import ua.nure.words.gateway.userctx.User;
 
 @Builder
 public record DownloadFilter(
