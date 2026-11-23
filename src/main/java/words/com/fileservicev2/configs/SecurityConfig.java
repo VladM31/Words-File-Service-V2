@@ -15,28 +15,24 @@ import words.backend.authmodule.domain.factories.JwtAuthOncePerRequestFilterFact
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+    private static final String[] PUBLIC_GET_PATHS = {
+            "/", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/info"
+    };
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http,
-                                           JwtAuthOncePerRequestFilterFactory filterFactory
+    public SecurityFilterChain filterChain(
+            HttpSecurity http,
+            JwtAuthOncePerRequestFilterFactory filterFactory
     ) throws Exception {
-
         http.httpBasic(HttpBasicConfigurer::disable)
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth ->
-                        auth
-                                .requestMatchers(HttpMethod.OPTIONS).permitAll()
-                                .requestMatchers(HttpMethod.OPTIONS, "/", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                                .requestMatchers(HttpMethod.GET,
-                                        "/", "/swagger-ui.html", "/swagger-ui/**",
-                                        "/v3/api-docs/**", "/actuator/info"
-                                ).permitAll()
-                                .anyRequest()
-                                .authenticated())
-                .addFilterBefore(filterFactory.create(),
-                        UsernamePasswordAuthenticationFilter.class);
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.OPTIONS).permitAll()
+                        .requestMatchers(HttpMethod.GET, PUBLIC_GET_PATHS).permitAll()
+                        .anyRequest().authenticated())
+                .addFilterBefore(filterFactory.create(), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

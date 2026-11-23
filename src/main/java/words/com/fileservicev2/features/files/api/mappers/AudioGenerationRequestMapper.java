@@ -6,7 +6,7 @@ import words.com.fileservicev2.features.files.api.requests.AudioGenerationReques
 import words.com.fileservicev2.features.files.main.models.SpeechText;
 
 @Component
-public class AudioGenerationApiMapper {
+public class AudioGenerationRequestMapper {
 
     public SpeechText toSpeechText(User user, AudioGenerationRequest request) {
         return new SpeechText(

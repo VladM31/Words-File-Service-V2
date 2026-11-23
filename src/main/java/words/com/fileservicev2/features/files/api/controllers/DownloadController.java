@@ -1,36 +1,35 @@
 package words.com.fileservicev2.features.files.api.controllers;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import words.backend.authmodule.net.models.User;
 import words.com.fileservicev2.features.files.api.mappers.DownloadRespondMapper;
 import words.com.fileservicev2.features.files.main.models.DownloadFilter;
 import words.com.fileservicev2.features.files.main.services.DownloadService;
 
-@Slf4j
-@RequiredArgsConstructor
 @RestController
-@ResponseBody
+@RequiredArgsConstructor
 @RequestMapping("/download")
 public class DownloadController {
     private final DownloadRespondMapper downloadRespondMapper;
     private final DownloadService downloadService;
 
     @GetMapping("/{fileName}")
-    ResponseEntity<Resource> downloadFile(
+    public ResponseEntity<Resource> download(
             @AuthenticationPrincipal User user,
             @PathVariable String fileName
     ) {
-        var result = downloadService.download(
-                DownloadFilter.builder()
-                        .user(user)
-                        .fileName(fileName)
-                        .build()
-        );
-        return downloadRespondMapper.toResponseEntity(result);
+        var filter = DownloadFilter.builder()
+                .user(user)
+                .fileName(fileName)
+                .build();
+
+        return downloadRespondMapper.toResponseEntity(downloadService.download(filter));
     }
 }

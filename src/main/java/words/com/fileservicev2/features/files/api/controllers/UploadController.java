@@ -3,10 +3,13 @@ package words.com.fileservicev2.features.files.api.controllers;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import words.backend.authmodule.net.models.User;
 import words.com.fileservicev2.features.files.api.mappers.UploadRespondMapper;
@@ -16,10 +19,8 @@ import words.com.fileservicev2.features.files.main.services.UploadService;
 import java.io.IOException;
 import java.util.List;
 
-@Slf4j
-@RequiredArgsConstructor
 @RestController
-@ResponseBody
+@RequiredArgsConstructor
 @RequestMapping("/upload")
 public class UploadController {
     private final UploadRespondMapper uploadRespondMapper;
@@ -42,5 +43,4 @@ public class UploadController {
     public List<String> getSupportedExtensions() {
         return uploadService.getSupportedExtensions();
     }
-
 }
