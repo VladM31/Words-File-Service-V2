@@ -10,8 +10,7 @@ import words.com.fileservicev2.features.files.db.entities.FileMetadataEntity;
 import words.com.fileservicev2.features.files.main.enums.CreationType;
 import words.com.fileservicev2.features.files.main.enums.FileDirectory;
 import words.com.fileservicev2.features.files.main.models.UploadResult;
-import words.com.fileservicev2.features.files.main.services.UploadService;
-import words.com.fileservicev2.features.shared.utils.AppUtils;
+import words.com.fileservicev2.features.files.main.services.FileUploadStrategy;
 
 import java.time.OffsetDateTime;
 import java.util.HashMap;
@@ -24,11 +23,11 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class FileMetadataMapper {
     private final Map<String, FileDirectory> fileDirectoryMap = new HashMap<>();
-    private final List<UploadService> uploadServices;
+    private final List<FileUploadStrategy> uploadServices;
 
     @PostConstruct
     private void init() {
-        for (UploadService uploadService : uploadServices) {
+        for (FileUploadStrategy uploadService : uploadServices) {
             for (String supportedExtension : uploadService.getSupportedExtensions()) {
                 fileDirectoryMap.put(supportedExtension, uploadService.getFileDirectory());
             }
@@ -36,39 +35,34 @@ public class FileMetadataMapper {
     }
 
     public FileMetadataEntity toEntity(UploadResult uploadResult, User user) {
-        FileMetadataEntity fileMetadataEntity = new FileMetadataEntity();
-        fileMetadataEntity.setId(UUID.randomUUID().toString());
+        var now = OffsetDateTime.now();
+        var extension = getExtension(uploadResult.fileName());
 
-        if (user.role() != Role.ADMINISTRATION) {
-            fileMetadataEntity.setOwnerId(user.id());
-        }
-
-        fileMetadataEntity.setFilename(uploadResult.fileName());
-        fileMetadataEntity.setExtension(getExtension(uploadResult.fileName()));
-        fileMetadataEntity.setDirectory(fileDirectoryMap.get(fileMetadataEntity.getExtension()));
-        fileMetadataEntity.setCreationType(CreationType.UPLOADED);
-        fileMetadataEntity.setUsageCount(0);
-        fileMetadataEntity.setCreatedAt(OffsetDateTime.now(AppUtils.APP_ZONE_ID));
-        fileMetadataEntity.setUpdatedAt(fileMetadataEntity.getCreatedAt());
-
-        return fileMetadataEntity;
+        return FileMetadataEntity.builder()
+                .id(UUID.randomUUID().toString())
+                .ownerId(user.role() == Role.ADMINISTRATION ? null : user.id())
+                .filename(uploadResult.fileName())
+                .extension(extension)
+                .directory(fileDirectoryMap.get(extension))
+                .creationType(CreationType.UPLOADED)
+                .createdAt(now)
+                .updatedAt(now)
+                .build();
     }
 
     public FileMetadataEntity toImportedEntity(FileMetadataEntity entity, User user) {
-        FileMetadataEntity fileMetadataEntity = new FileMetadataEntity();
-        fileMetadataEntity.setId(UUID.randomUUID().toString());
+        var now = OffsetDateTime.now();
 
-        fileMetadataEntity.setOwnerId(user.id());
-        fileMetadataEntity.setFilename(entity.getFilename());
-        fileMetadataEntity.setExtension(entity.getExtension());
-        fileMetadataEntity.setDirectory(entity.getDirectory());
-
-        fileMetadataEntity.setCreationType(CreationType.IMPORTED);
-        fileMetadataEntity.setUsageCount(0);
-        fileMetadataEntity.setCreatedAt(OffsetDateTime.now(AppUtils.APP_ZONE_ID));
-        fileMetadataEntity.setUpdatedAt(fileMetadataEntity.getCreatedAt());
-
-        return fileMetadataEntity;
+        return FileMetadataEntity.builder()
+                .id(UUID.randomUUID().toString())
+                .ownerId(user.id())
+                .filename(entity.getFilename())
+                .extension(entity.getExtension())
+                .directory(entity.getDirectory())
+                .creationType(CreationType.IMPORTED)
+                .createdAt(now)
+                .updatedAt(now)
+                .build();
     }
 
     private String getExtension(String fileName) {

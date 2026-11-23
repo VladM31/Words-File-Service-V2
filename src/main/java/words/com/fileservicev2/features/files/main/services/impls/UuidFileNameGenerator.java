@@ -1,7 +1,7 @@
 package words.com.fileservicev2.features.files.main.services.impls;
 
-import lombok.Builder;
-import lombok.RequiredArgsConstructor;
+import java.util.Random;
+import org.springframework.stereotype.Service;
 import words.com.fileservicev2.features.files.main.services.FileNameGenerator;
 
 import java.time.LocalDateTime;
@@ -10,12 +10,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 
-@Builder
-@RequiredArgsConstructor
+@Service
 class UuidFileNameGenerator implements FileNameGenerator {
     private final ZoneId zoneId = ZoneId.of("UTC");
     private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy_MM_dd_HH_mm_ss_").withZone(zoneId);
-    private final RandomGenerator ran;
+    private final RandomGenerator ran = new Random();
 
     @Override
     public String generate() {

@@ -4,7 +4,7 @@ import lombok.Builder;
 import words.backend.authmodule.net.models.User;
 
 @Builder
-public record DownloadOptions(
+public record DownloadFilter(
         User user,
         String fileName
 ) {

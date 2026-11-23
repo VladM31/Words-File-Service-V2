@@ -1,5 +1,8 @@
 package words.com.fileservicev2.features.files.main.services.impls;
 
+import words.com.fileservicev2.features.shared.utils.AppUtils;
+import words.com.fileservicev2.configs.props.FileStorageProps;
+import org.springframework.stereotype.Service;
 import words.com.fileservicev2.features.files.main.exceptions.ExpiredTokenException;
 import words.com.fileservicev2.features.files.main.exceptions.InvalidTokenException;
 import words.com.fileservicev2.features.files.main.services.TokenGenerator;
@@ -21,6 +24,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 
+@Service
 class TokenGeneratorImpl implements TokenGenerator {
     private static final String CIPHER = "AES/GCM/NoPadding";
     private static final int GCM_TAG_BITS = 128;     // 16 байт тега
@@ -33,7 +37,8 @@ class TokenGeneratorImpl implements TokenGenerator {
     private final byte[] key;
 
 
-    public TokenGeneratorImpl(Path keyPath) throws IOException, NoSuchAlgorithmException {
+    TokenGeneratorImpl(FileStorageProps fileStorageProps) throws IOException, NoSuchAlgorithmException {
+        var keyPath = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.tokenKeyPath());
         if (Files.exists(keyPath)) {
             key = Files.readAllBytes(keyPath);
             return;
@@ -127,7 +132,7 @@ class TokenGeneratorImpl implements TokenGenerator {
 
             return B64U_ENC.encodeToString(buf.array());
         } catch (Exception e) {
-            throw new RuntimeException("Token create failed", e);
+            throw new IllegalStateException("Token create failed", e);
         }
     }
 

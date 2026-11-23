@@ -1,8 +1,10 @@
 package words.com.fileservicev2.features.files.main.services.impls;
 
 import com.oujingzhou.censor.ImageCensor;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import words.com.fileservicev2.configs.props.FileStorageProps;
+import words.com.fileservicev2.configs.props.ImageUploadProps;
 import words.com.fileservicev2.features.files.main.services.ImageContentAnalyzer;
 import words.com.fileservicev2.features.shared.utils.AppUtils;
 
@@ -11,14 +13,22 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
-@RequiredArgsConstructor
+@Component
 class OujingzhouImageContentAnalyzer implements ImageContentAnalyzer {
+
+    private static final List<String> FORBIDDEN_CLASSES = List.of("Porn", "Sexy", "Hentai");
 
     private final Path directory;
     private final float minPornProbability;
+
+    OujingzhouImageContentAnalyzer(FileStorageProps fileStorageProps, ImageUploadProps imageUploadProps) {
+        this.directory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.oujingzhouDirectory());
+        this.minPornProbability = imageUploadProps.validProbability();
+    }
 
     @Override
     public boolean isUnValid(byte[] imageBytes, String format) throws IOException {
@@ -38,27 +48,16 @@ class OujingzhouImageContentAnalyzer implements ImageContentAnalyzer {
             Map<String, Float> predictions = censor.predict(tempFile.getAbsolutePath());
 
             // Логика: если вероятность NSFW-классов > 0.5, то false (запрещённый)
-            float pornProb = predictions.getOrDefault("Porn", 0f);
-            if (pornProb > minPornProbability) {
-                log.warn("Detected Porn");
-                return true; // Запрещённый контент
+            for (var forbiddenClass : FORBIDDEN_CLASSES) {
+                if (predictions.getOrDefault(forbiddenClass, 0f) > minPornProbability) {
+                    log.warn("Detected {}", forbiddenClass);
+                    return true;
+                }
             }
 
-            float sexyProb = predictions.getOrDefault("Sexy", 0f);
-            if (sexyProb > minPornProbability) {
-                log.warn("Detected Sexy");
-                return true; // Запрещённый контент
-            }
-
-            float hentaiProb = predictions.getOrDefault("Hentai", 0f);
-            if (hentaiProb > minPornProbability) {
-                log.warn("Detected Hentai");
-                return true; // Запрещённый контент
-            }
-
-            return false; // Запрещённый контент
+            return false;
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new IllegalStateException("Image content analysis failed", e);
         }
     }
 

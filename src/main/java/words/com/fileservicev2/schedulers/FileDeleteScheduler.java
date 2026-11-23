@@ -12,6 +12,6 @@ public class FileDeleteScheduler {
 
     @Scheduled(cron = "0 */5 * * * *") // Every 5 minutes
     public void deleteFiles() {
-        fileDeleteService.execute();
+        fileDeleteService.process();
     }
 }

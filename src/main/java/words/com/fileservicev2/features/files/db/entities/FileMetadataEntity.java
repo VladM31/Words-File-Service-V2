@@ -1,21 +1,28 @@
 package words.com.fileservicev2.features.files.db.entities;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedBy;
+import lombok.Setter;
+import org.springframework.lang.Nullable;
 import words.com.fileservicev2.features.files.main.enums.CreationType;
 import words.com.fileservicev2.features.files.main.enums.FileDirectory;
 
 import java.time.OffsetDateTime;
+import java.util.Objects;
 
-@Data
+@Getter
+@Setter
 @Entity
-@Table
-@Builder
+@Table(name = "file_metadata_entity")
+@Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
 public class FileMetadataEntity {
@@ -24,6 +31,7 @@ public class FileMetadataEntity {
     private String id;
     @Column(updatable = false)
     private String filename;
+    @Nullable
     @Column(updatable = false)
     private String ownerId;
     @Column(updatable = false)
@@ -35,13 +43,28 @@ public class FileMetadataEntity {
     private CreationType creationType;
 
     private long usageCount;
-    @CreatedDate
     @Column(updatable = false)
     private OffsetDateTime createdAt;
-    @LastModifiedBy
     private OffsetDateTime updatedAt;
 
     @Column(columnDefinition = "boolean default false")
     private boolean needDelete;
+    @Nullable
     private OffsetDateTime deletedAt;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof FileMetadataEntity other)) {
+            return false;
+        }
+        return id != null && Objects.equals(id, other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
+    }
 }

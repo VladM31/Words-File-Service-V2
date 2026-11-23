@@ -2,24 +2,24 @@ package words.com.fileservicev2.features.files.main.services.impls;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import words.com.fileservicev2.features.files.db.daos.FileMetadataDao;
 import words.com.fileservicev2.features.files.db.entities.FileMetadataEntity;
 import words.com.fileservicev2.features.files.db.searches.FileMetadataSearch;
 import words.com.fileservicev2.features.files.main.mappers.FileMetadataMapper;
-import words.com.fileservicev2.features.files.main.models.ImportOptions;
-import words.com.fileservicev2.features.files.main.models.ShareOptions;
+import words.com.fileservicev2.features.files.main.models.ImportFilter;
+import words.com.fileservicev2.features.files.main.models.ShareLink;
 import words.com.fileservicev2.features.files.main.models.SharedResult;
 import words.com.fileservicev2.features.files.main.services.ShareFileService;
 import words.com.fileservicev2.features.files.main.services.TokenGenerator;
-import words.com.fileservicev2.features.shared.utils.AppUtils;
 
 import java.time.Duration;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
+@Service
 @RequiredArgsConstructor
 class ShareFileServiceImpl implements ShareFileService {
     private final TokenGenerator tokenGenerator;
@@ -27,56 +27,53 @@ class ShareFileServiceImpl implements ShareFileService {
     private final FileMetadataMapper fileMetadataMapper;
 
     @Override
-    public SharedResult share(ShareOptions options) {
-        if (CollectionUtils.isEmpty(options.filenames())) {
-            return new SharedResult(Map.of(), OffsetDateTime.now(AppUtils.APP_ZONE_ID));
+    public SharedResult share(ShareLink link) {
+        if (CollectionUtils.isEmpty(link.filenames())) {
+            return new SharedResult(Map.of(), OffsetDateTime.now());
         }
 
-        var search = FileMetadataSearch.builder().ownerId(options.user().id())
-                .fileNames(options.filenames())
+        var search = FileMetadataSearch.builder()
+                .ownerId(link.user().id())
+                .fileNames(link.filenames())
                 .build();
         var metadataEntities = fileMetadataDao.findBy(search);
-
         if (CollectionUtils.isEmpty(metadataEntities)) {
-            return new SharedResult(Map.of(), OffsetDateTime.now(AppUtils.APP_ZONE_ID));
+            return new SharedResult(Map.of(), OffsetDateTime.now());
         }
 
-        HashMap<String, String> sharedData = new HashMap<>();
+        var ttl = Duration.ofMinutes(link.minutes());
+        var sharedData = new HashMap<String, String>();
         for (var metadata : metadataEntities) {
-            String token = tokenGenerator.create(Duration.ofMinutes(options.minutes()), metadata.getFilename());
-            sharedData.put(metadata.getFilename(), token);
+            sharedData.put(metadata.getFilename(), tokenGenerator.create(ttl, metadata.getFilename()));
         }
 
-        return new SharedResult(
-                sharedData,
-                OffsetDateTime.now(AppUtils.APP_ZONE_ID)
-        );
+        return new SharedResult(sharedData, OffsetDateTime.now());
     }
 
     @Override
-    public void importSharedFiles(ImportOptions options) {
-        if (CollectionUtils.isEmpty(options.tokens())) {
+    public void importFiles(ImportFilter filter) {
+        if (CollectionUtils.isEmpty(filter.tokens())) {
             return;
         }
 
-        var entities = new ArrayList<FileMetadataEntity>();
+        var entities = filter.tokens().stream()
+                .map(tokenGenerator::parse)
+                .filter(filename -> filename != null)
+                .map(this::findByFilename)
+                .flatMap(java.util.Optional::stream)
+                .map(entity -> fileMetadataMapper.toImportedEntity(entity, filter.user()))
+                .toList();
 
-        for (var token : options.tokens()) {
-            String filename = tokenGenerator.parse(token);
-            if (filename == null) {
-                continue;
-            }
+        fileMetadataDao.save(entities);
+    }
 
-            var search = FileMetadataSearch.builder()
-                    .fileName(filename)
-                    .build();
-            var entityOpt = fileMetadataDao.findBy(search, Pageable.ofSize(1))
-                    .stream().findFirst();
+    private java.util.Optional<FileMetadataEntity> findByFilename(String filename) {
+        var search = FileMetadataSearch.builder()
+                .fileName(filename)
+                .build();
 
-            entityOpt.ifPresent(e -> entities.add(fileMetadataMapper.toImportedEntity(e, options.user())));
-        }
-
-        fileMetadataDao.saveAll(entities);
-
+        return fileMetadataDao.findBy(search, Pageable.ofSize(1))
+                .stream()
+                .findFirst();
     }
 }

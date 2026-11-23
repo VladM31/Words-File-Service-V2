@@ -11,12 +11,10 @@ import org.springframework.web.multipart.MultipartFile;
 import words.backend.authmodule.net.models.User;
 import words.com.fileservicev2.features.files.api.mappers.UploadRespondMapper;
 import words.com.fileservicev2.features.files.api.responds.UploadRespond;
-import words.com.fileservicev2.features.files.main.services.UploadManager;
 import words.com.fileservicev2.features.files.main.services.UploadService;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Set;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -25,8 +23,7 @@ import java.util.Set;
 @RequestMapping("/upload")
 public class UploadController {
     private final UploadRespondMapper uploadRespondMapper;
-    private final UploadManager uploadManager;
-    private final List<UploadService> uploadServices;
+    private final UploadService uploadService;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public UploadRespond uploadFile(
@@ -38,15 +35,12 @@ public class UploadController {
             )
             @RequestPart("file") MultipartFile file
     ) throws IOException {
-        return uploadRespondMapper.toRespond(uploadManager.upload(file, user));
+        return uploadRespondMapper.toRespond(uploadService.upload(file, user));
     }
 
     @GetMapping("/supported-extensions")
     public List<String> getSupportedExtensions() {
-        return uploadServices.stream()
-                .map(UploadService::getSupportedExtensions)
-                .flatMap(Set::stream)
-                .toList();
+        return uploadService.getSupportedExtensions();
     }
 
 }

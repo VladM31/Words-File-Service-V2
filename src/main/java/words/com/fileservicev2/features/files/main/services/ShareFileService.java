@@ -1,12 +1,12 @@
 package words.com.fileservicev2.features.files.main.services;
 
-import words.com.fileservicev2.features.files.main.models.ImportOptions;
-import words.com.fileservicev2.features.files.main.models.ShareOptions;
+import words.com.fileservicev2.features.files.main.models.ImportFilter;
+import words.com.fileservicev2.features.files.main.models.ShareLink;
 import words.com.fileservicev2.features.files.main.models.SharedResult;
 
 public interface ShareFileService {
 
-    SharedResult share(ShareOptions options);
+    SharedResult share(ShareLink link);
 
-    void importSharedFiles(ImportOptions options);
+    void importFiles(ImportFilter filter);
 }

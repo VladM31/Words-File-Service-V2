@@ -4,7 +4,7 @@ import words.backend.authmodule.net.models.User;
 
 import java.util.Collection;
 
-public record ShareOptions(
+public record ShareLink(
         Collection<String> filenames,
         long minutes,
         User user

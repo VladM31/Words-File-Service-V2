@@ -10,7 +10,7 @@ import words.com.fileservicev2.features.files.api.mappers.AudioGenerationApiMapp
 import words.com.fileservicev2.features.files.api.mappers.UploadRespondMapper;
 import words.com.fileservicev2.features.files.api.requests.AudioGenerationRequest;
 import words.com.fileservicev2.features.files.api.responds.UploadRespond;
-import words.com.fileservicev2.features.files.main.services.AudioGenerator;
+import words.com.fileservicev2.features.files.main.services.AudioGenerationService;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -20,7 +20,7 @@ import words.com.fileservicev2.features.files.main.services.AudioGenerator;
 public class AudioGenerationController {
     private final AudioGenerationApiMapper audioGenerationApiMapper;
     private final UploadRespondMapper uploadRespondMapper;
-    private final AudioGenerator audioGenerator;
+    private final AudioGenerationService audioGenerationService;
 
 
     @PostMapping
@@ -28,8 +28,8 @@ public class AudioGenerationController {
             @AuthenticationPrincipal User user,
             @Valid @RequestBody AudioGenerationRequest request
     ) {
-        var options = audioGenerationApiMapper.toOptions(user, request);
-        var result = audioGenerator.generate(options);
+        var speech = audioGenerationApiMapper.toSpeechText(user, request);
+        var result = audioGenerationService.generate(speech);
         return uploadRespondMapper.toRespond(result);
     }
 }

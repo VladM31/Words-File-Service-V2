@@ -12,8 +12,6 @@ import words.backend.authmodule.configs.WordSecurityMainConfig;
 import words.com.fileservicev2.configs.props.AudioGenerationProps;
 import words.com.fileservicev2.configs.props.FileStorageProps;
 import words.com.fileservicev2.configs.props.ImageUploadProps;
-import words.com.fileservicev2.features.files.db.daos.impls.DaoConfig;
-import words.com.fileservicev2.features.files.main.services.impls.DomainServiceConfig;
 import words.com.fileservicev2.features.files.net.clients.impls.NetClientConfig;
 import words.com.subscribevalidationmodule.configs.SubscriptionModulMainConfig;
 
@@ -22,9 +20,7 @@ import words.com.subscribevalidationmodule.configs.SubscriptionModulMainConfig;
 @Import(
         {
                 SubscriptionModulMainConfig.class,
-                DaoConfig.class,
                 NetClientConfig.class,
-                DomainServiceConfig.class,
                 WordSecurityMainConfig.class
         }
 )

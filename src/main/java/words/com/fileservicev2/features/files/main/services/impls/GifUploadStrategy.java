@@ -2,17 +2,20 @@ package words.com.fileservicev2.features.files.main.services.impls;
 
 import com.madgag.gif.fmsware.AnimatedGifEncoder;
 import com.madgag.gif.fmsware.GifDecoder;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 import words.backend.authmodule.net.models.User;
+import words.com.fileservicev2.configs.props.FileStorageProps;
+import words.com.fileservicev2.configs.props.ImageUploadProps;
 import words.com.fileservicev2.features.files.main.enums.FileDirectory;
 import words.com.fileservicev2.features.files.main.exceptions.GifUploadException;
 import words.com.fileservicev2.features.files.main.exceptions.ImageUploadException;
 import words.com.fileservicev2.features.files.main.models.UploadResult;
 import words.com.fileservicev2.features.files.main.services.FileNameGenerator;
+import words.com.fileservicev2.features.files.main.services.FileUploadStrategy;
 import words.com.fileservicev2.features.files.main.services.ImageContentAnalyzer;
-import words.com.fileservicev2.features.files.main.services.UploadService;
+import words.com.fileservicev2.features.shared.utils.AppUtils;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -27,8 +30,8 @@ import java.util.Set;
 import static words.com.fileservicev2.features.files.utils.ImageUtils.resizeImage;
 
 @Slf4j
-@RequiredArgsConstructor
-class GifUploadService implements UploadService {
+@Component
+class GifUploadStrategy implements FileUploadStrategy {
     private static final String SUPPORTED_EXTENSION = "gif";
     private static final Set<String> SUPPORTED_EXTENSIONS = Set.of(SUPPORTED_EXTENSION);
 
@@ -36,6 +39,18 @@ class GifUploadService implements UploadService {
     private final FileNameGenerator fileNameGenerator;
     private final Path directory;
     private final List<ImageContentAnalyzer> imageContentAnalyzers;
+
+    GifUploadStrategy(
+            ImageUploadProps imageUploadProps,
+            FileStorageProps fileStorageProps,
+            FileNameGenerator fileNameGenerator,
+            List<ImageContentAnalyzer> imageContentAnalyzers
+    ) {
+        this.imageUploadMaxDimension = imageUploadProps.maxDimension();
+        this.fileNameGenerator = fileNameGenerator;
+        this.directory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.imagesDirectory());
+        this.imageContentAnalyzers = imageContentAnalyzers;
+    }
 
     @Override
     public boolean canUpload(String fileName) {

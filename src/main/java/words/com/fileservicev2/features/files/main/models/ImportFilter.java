@@ -4,7 +4,7 @@ import words.backend.authmodule.net.models.User;
 
 import java.util.Collection;
 
-public record ImportOptions(
+public record ImportFilter(
         Collection<String> tokens,
         User user
 ) {

@@ -1,16 +1,19 @@
 package words.com.fileservicev2.features.files.main.services.impls;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 import words.backend.authmodule.net.models.User;
+import words.com.fileservicev2.configs.props.FileStorageProps;
+import words.com.fileservicev2.configs.props.ImageUploadProps;
 import words.com.fileservicev2.features.files.main.enums.FileDirectory;
 import words.com.fileservicev2.features.files.main.exceptions.ImageUploadException;
 import words.com.fileservicev2.features.files.main.models.UploadResult;
 import words.com.fileservicev2.features.files.main.services.FileNameGenerator;
+import words.com.fileservicev2.features.files.main.services.FileUploadStrategy;
 import words.com.fileservicev2.features.files.main.services.ImageContentAnalyzer;
-import words.com.fileservicev2.features.files.main.services.UploadService;
 import words.com.fileservicev2.features.files.utils.ImageUtils;
+import words.com.fileservicev2.features.shared.utils.AppUtils;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -25,8 +28,8 @@ import static words.com.fileservicev2.features.files.utils.ImageUtils.resizeImag
 
 
 @Slf4j
-@RequiredArgsConstructor
-class ImageUploadService implements UploadService {
+@Component
+class ImageUploadStrategy implements FileUploadStrategy {
     private static final String OUTPUT_FORMAT = ImageUtils.WEBP_FORMAT;
     private static final Set<String> SUPPORTED_EXTENSIONS = Set.of("jpg", "jpeg", "png", OUTPUT_FORMAT);
 
@@ -35,6 +38,18 @@ class ImageUploadService implements UploadService {
     private final FileNameGenerator fileNameGenerator;
     private final Path directory;
     private final List<ImageContentAnalyzer> imageContentAnalyzers;
+
+    ImageUploadStrategy(
+            ImageUploadProps imageUploadProps,
+            FileStorageProps fileStorageProps,
+            FileNameGenerator fileNameGenerator,
+            List<ImageContentAnalyzer> imageContentAnalyzers
+    ) {
+        this.imageUploadMaxDimension = imageUploadProps.maxDimension();
+        this.fileNameGenerator = fileNameGenerator;
+        this.directory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.imagesDirectory());
+        this.imageContentAnalyzers = imageContentAnalyzers;
+    }
 
     @Override
     public boolean canUpload(String fileName) {

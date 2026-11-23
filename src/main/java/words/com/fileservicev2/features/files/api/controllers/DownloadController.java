@@ -8,7 +8,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import words.backend.authmodule.net.models.User;
 import words.com.fileservicev2.features.files.api.mappers.DownloadRespondMapper;
-import words.com.fileservicev2.features.files.main.models.DownloadOptions;
+import words.com.fileservicev2.features.files.main.models.DownloadFilter;
 import words.com.fileservicev2.features.files.main.services.DownloadService;
 
 @Slf4j
@@ -25,8 +25,8 @@ public class DownloadController {
             @AuthenticationPrincipal User user,
             @PathVariable String fileName
     ) {
-        var result = downloadService.downloadFile(
-                DownloadOptions.builder()
+        var result = downloadService.download(
+                DownloadFilter.builder()
                         .user(user)
                         .fileName(fileName)
                         .build()
