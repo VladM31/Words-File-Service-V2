@@ -24,7 +24,7 @@ class FileDeleteServiceImpl implements FileDeleteService, AutoCloseable {
     @Override
     public void execute() {
         var search = FileMetadataSearch.builder()
-                .needDeleted(true)
+                .needDelete(true)
                 .hasDeletedAt(false)
                 .build();
         var entities = fileMetadataDao.findBy(search);
@@ -35,7 +35,7 @@ class FileDeleteServiceImpl implements FileDeleteService, AutoCloseable {
                 .map(it -> CompletableFuture.runAsync(() -> deleteFile(it), executorService))
                 .toList();
         CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new)).join();
-        fileMetadataDao.updateAll(entities);
+        fileMetadataDao.update(entities);
         log.info("Deleted {} files", entities.size());
     }
 

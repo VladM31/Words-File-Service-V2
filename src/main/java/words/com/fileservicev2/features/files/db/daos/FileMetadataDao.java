@@ -12,17 +12,15 @@ public interface FileMetadataDao {
 
     Page<FileMetadataEntity> findBy(FileMetadataSearch search, Pageable pageable);
 
-    List<FileMetadataEntity> findBy(FileMetadataSearch search);
+    default List<FileMetadataEntity> findBy(FileMetadataSearch search) {
+        return findBy(search, Pageable.unpaged()).getContent();
+    }
 
-    boolean exists(FileMetadataSearch search);
+    void save(Collection<FileMetadataEntity> entities);
 
-    void save(FileMetadataEntity fileMetadataEntity);
+    default void save(FileMetadataEntity entity) {
+        save(List.of(entity));
+    }
 
-    void saveAll(Collection<FileMetadataEntity> fileMetadataEntities);
-
-    void update(FileMetadataEntity fileMetadataEntity);
-
-    void updateAll(Collection<FileMetadataEntity> fileMetadataEntities);
-
-    void incrementCount(String fileMetadataId);
+    void update(Collection<FileMetadataEntity> entities);
 }

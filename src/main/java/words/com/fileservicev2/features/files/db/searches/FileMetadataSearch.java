@@ -4,9 +4,11 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
-import lombok.*;
+import lombok.Builder;
+import lombok.Singular;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
 import org.springframework.util.CollectionUtils;
 import words.com.fileservicev2.features.files.db.entities.FileMetadataEntity;
 import words.com.fileservicev2.features.files.main.enums.CreationType;
@@ -18,34 +20,26 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 
-@Data
 @Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class FileMetadataSearch implements Specification<FileMetadataEntity> {
-    @Singular(ignoreNullCollections = true)
-    private Collection<String> fileMetadataIds;
-    @Singular(ignoreNullCollections = true)
-    private Collection<String> ownerIds;
-    @Singular(ignoreNullCollections = true)
-    private Collection<String> fileNames;
-    @Singular(ignoreNullCollections = true)
-    private Collection<String> extensions;
-    private Collection<FileDirectory> directories;
-    private Collection<CreationType> creationTypes;
+public record FileMetadataSearch(
+        @Singular(ignoreNullCollections = true) Collection<String> fileMetadataIds,
+        @Singular(ignoreNullCollections = true) Collection<String> ownerIds,
+        @Singular(ignoreNullCollections = true) Collection<String> fileNames,
+        @Singular(ignoreNullCollections = true) Collection<String> extensions,
+        @Singular(ignoreNullCollections = true) Collection<FileDirectory> directories,
+        @Singular(ignoreNullCollections = true) Collection<CreationType> creationTypes,
 
-    private Range<Long> usageCount;
-    private Range<OffsetDateTime> createdAt;
-    private Range<OffsetDateTime> updatedAt;
+        @Nullable Range<Long> usageCount,
+        @Nullable Range<OffsetDateTime> createdAt,
+        @Nullable Range<OffsetDateTime> updatedAt,
 
-    private Boolean hasOwnerId;
-    private Boolean hasDeletedAt;
-    private Boolean needDeleted;
+        @Nullable Boolean hasOwnerId,
+        @Nullable Boolean hasDeletedAt,
+        @Nullable Boolean needDelete,
 
-
-    @Singular("subSearch")
-    private Collection<FileMetadataSearch> subSearches;
-    private LogicalOperator logicalOperator;
+        @Singular("subSearch") Collection<FileMetadataSearch> subSearches,
+        @Nullable LogicalOperator logicalOperator
+) implements Specification<FileMetadataEntity> {
 
     @Override
     public Predicate toPredicate(@NonNull Root<FileMetadataEntity> root, CriteriaQuery<?> query, @NonNull CriteriaBuilder cb) {
@@ -96,22 +90,22 @@ public class FileMetadataSearch implements Specification<FileMetadataEntity> {
             predicates.add(cb.lessThanOrEqualTo(root.get("updatedAt"), Range.to(updatedAt)));
         }
 
-        if (hasOwnerId == Boolean.FALSE) {
+        if (Boolean.FALSE.equals(hasOwnerId)) {
             predicates.add(cb.isNull(root.get("ownerId")));
         }
-        if (hasOwnerId == Boolean.TRUE) {
+        if (Boolean.TRUE.equals(hasOwnerId)) {
             predicates.add(cb.isNotNull(root.get("ownerId")));
         }
 
-        if (hasDeletedAt == Boolean.FALSE) {
+        if (Boolean.FALSE.equals(hasDeletedAt)) {
             predicates.add(cb.isNull(root.get("deletedAt")));
         }
-        if (hasDeletedAt == Boolean.TRUE) {
+        if (Boolean.TRUE.equals(hasDeletedAt)) {
             predicates.add(cb.isNotNull(root.get("deletedAt")));
         }
 
-        if (needDeleted != null) {
-            predicates.add(cb.equal(root.get("needDelete"), needDeleted));
+        if (needDelete != null) {
+            predicates.add(cb.equal(root.get("needDelete"), needDelete));
         }
 
         if (!CollectionUtils.isEmpty(subSearches)) {
