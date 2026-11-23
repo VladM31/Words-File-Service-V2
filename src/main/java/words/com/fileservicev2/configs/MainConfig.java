@@ -8,11 +8,11 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.web.client.RestClient;
 import words.backend.authmodule.configs.WordSecurityMainConfig;
 import words.com.fileservicev2.configs.props.AudioGenerationProps;
 import words.com.fileservicev2.configs.props.FileStorageProps;
 import words.com.fileservicev2.configs.props.ImageUploadProps;
-import words.com.fileservicev2.features.files.net.clients.impls.NetClientConfig;
 import words.com.subscribevalidationmodule.configs.SubscriptionModulMainConfig;
 
 @Configuration
@@ -20,11 +20,15 @@ import words.com.subscribevalidationmodule.configs.SubscriptionModulMainConfig;
 @Import(
         {
                 SubscriptionModulMainConfig.class,
-                NetClientConfig.class,
                 WordSecurityMainConfig.class
         }
 )
 public class MainConfig {
+
+        @Bean
+        public RestClient restClient(RestClient.Builder builder) {
+                return builder.build();
+        }
 
         @Bean
         public OpenAPI customOpenAPI() {

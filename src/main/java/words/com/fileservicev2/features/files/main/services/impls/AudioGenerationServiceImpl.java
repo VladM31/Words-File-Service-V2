@@ -69,7 +69,7 @@ class AudioGenerationServiceImpl implements AudioGenerationService {
 
     @Override
     public UploadResult generate(SpeechText speech) {
-        var respond = audioGenerateClient.create(audioGeneratorMapper.toRequest(speech));
+        var respond = audioGenerateClient.generate(audioGeneratorMapper.toRequest(speech));
         var content = WAV_EXTENSION.equals(respond.extension())
                 ? convertWavToMp3(respond.content())
                 : respond.content();

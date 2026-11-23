@@ -5,5 +5,5 @@ import words.com.fileservicev2.features.files.net.responds.TextToAudioRespond;
 
 public interface AudioGenerateClient {
 
-    TextToAudioRespond create(TextToAudioRequest request);
+    TextToAudioRespond generate(TextToAudioRequest request);
 }
