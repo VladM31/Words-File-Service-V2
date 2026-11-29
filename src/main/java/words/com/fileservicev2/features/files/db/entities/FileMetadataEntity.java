@@ -42,6 +42,7 @@ public class FileMetadataEntity {
     @Enumerated(EnumType.STRING)
     private CreationType creationType;
 
+    @Column(columnDefinition = "bigint default 0")
     private long usageCount;
     @Column(updatable = false)
     private OffsetDateTime createdAt;
