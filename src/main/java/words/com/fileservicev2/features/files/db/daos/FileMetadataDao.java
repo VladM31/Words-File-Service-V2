@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import words.com.fileservicev2.features.files.db.entities.FileMetadataEntity;
 import words.com.fileservicev2.features.files.db.searches.FileMetadataSearch;
 
+import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
 
@@ -23,4 +24,17 @@ public interface FileMetadataDao {
     }
 
     void update(Collection<FileMetadataEntity> entities);
+
+    /**
+     * Atomically moves a PENDING file to VALIDATING and counts the attempt.
+     *
+     * @return true if this caller won the file, false if somebody else already took it
+     */
+    boolean claim(String id);
+
+    /**
+     * Returns VALIDATING files untouched since {@code before} to PENDING, or marks them FAILED
+     * when they already used all attempts.
+     */
+    void releaseStale(OffsetDateTime before, int maxAttempts);
 }
