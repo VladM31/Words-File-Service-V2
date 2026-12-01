@@ -13,6 +13,7 @@ import org.springframework.util.CollectionUtils;
 import words.com.fileservicev2.features.files.db.entities.FileMetadataEntity;
 import words.com.fileservicev2.features.files.main.enums.CreationType;
 import words.com.fileservicev2.features.files.main.enums.FileDirectory;
+import words.com.fileservicev2.features.files.main.enums.FileStatus;
 import words.com.fileservicev2.features.files.main.enums.LogicalOperator;
 import words.com.fileservicev2.features.shared.utils.Range;
 
@@ -28,6 +29,7 @@ public record FileMetadataSearch(
         @Singular(ignoreNullCollections = true) Collection<String> extensions,
         @Singular(ignoreNullCollections = true) Collection<FileDirectory> directories,
         @Singular(ignoreNullCollections = true) Collection<CreationType> creationTypes,
+        @Singular(ignoreNullCollections = true) Collection<FileStatus> statuses,
 
         @Nullable Range<Long> usageCount,
         @Nullable Range<OffsetDateTime> createdAt,
@@ -67,6 +69,10 @@ public record FileMetadataSearch(
 
         if (!CollectionUtils.isEmpty(creationTypes)) {
             predicates.add(root.get("creationType").in(creationTypes));
+        }
+
+        if (!CollectionUtils.isEmpty(statuses)) {
+            predicates.add(root.get("status").in(statuses));
         }
 
         if (Range.hasFrom(usageCount)) {

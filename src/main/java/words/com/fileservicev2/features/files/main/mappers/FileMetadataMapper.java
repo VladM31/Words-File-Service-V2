@@ -9,6 +9,7 @@ import ua.nure.words.gateway.userctx.User;
 import words.com.fileservicev2.features.files.db.entities.FileMetadataEntity;
 import words.com.fileservicev2.features.files.main.enums.CreationType;
 import words.com.fileservicev2.features.files.main.enums.FileDirectory;
+import words.com.fileservicev2.features.files.main.enums.FileStatus;
 import words.com.fileservicev2.features.files.main.models.UploadResult;
 import words.com.fileservicev2.features.files.main.services.FileUploadStrategy;
 
@@ -44,6 +45,7 @@ public class FileMetadataMapper {
                 .filename(uploadResult.fileName())
                 .extension(extension)
                 .directory(fileDirectoryMap.get(extension))
+                .status(uploadResult.status())
                 .creationType(CreationType.UPLOADED)
                 .createdAt(now)
                 .updatedAt(now)
@@ -59,6 +61,7 @@ public class FileMetadataMapper {
                 .filename(entity.getFilename())
                 .extension(entity.getExtension())
                 .directory(entity.getDirectory())
+                .status(FileStatus.DONE)
                 .creationType(CreationType.IMPORTED)
                 .createdAt(now)
                 .updatedAt(now)
