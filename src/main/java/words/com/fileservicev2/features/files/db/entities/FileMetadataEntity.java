@@ -1,19 +1,11 @@
 package words.com.fileservicev2.features.files.db.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
 import org.springframework.lang.Nullable;
 import words.com.fileservicev2.features.files.main.enums.CreationType;
 import words.com.fileservicev2.features.files.main.enums.FileDirectory;
+import words.com.fileservicev2.features.files.main.enums.FileStatus;
 
 import java.time.OffsetDateTime;
 import java.util.Objects;
@@ -41,6 +33,15 @@ public class FileMetadataEntity {
     private FileDirectory directory;
     @Enumerated(EnumType.STRING)
     private CreationType creationType;
+
+    // the default keeps files stored before asynchronous validation was introduced available
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "varchar(32) not null default 'DONE'")
+    private FileStatus status;
+    @Nullable
+    private String rejectReason;
+    @Column(columnDefinition = "integer not null default 0")
+    private int validationAttempts;
 
     @Column(columnDefinition = "bigint default 0")
     private long usageCount;
