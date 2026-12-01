@@ -9,12 +9,11 @@ import ua.nure.words.gateway.userctx.User;
 import words.com.fileservicev2.configs.props.FileStorageProps;
 import words.com.fileservicev2.configs.props.ImageUploadProps;
 import words.com.fileservicev2.features.files.main.enums.FileDirectory;
+import words.com.fileservicev2.features.files.main.enums.FileStatus;
 import words.com.fileservicev2.features.files.main.exceptions.GifUploadException;
-import words.com.fileservicev2.features.files.main.exceptions.ImageUploadException;
 import words.com.fileservicev2.features.files.main.models.UploadResult;
 import words.com.fileservicev2.features.files.main.services.FileNameGenerator;
 import words.com.fileservicev2.features.files.main.services.FileUploadStrategy;
-import words.com.fileservicev2.features.files.main.services.ImageContentAnalyzer;
 import words.com.fileservicev2.features.shared.utils.AppUtils;
 
 import java.awt.image.BufferedImage;
@@ -24,7 +23,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Set;
 
 import static words.com.fileservicev2.features.files.utils.ImageUtils.resizeImage;
@@ -37,19 +35,19 @@ class GifUploadStrategy implements FileUploadStrategy {
 
     private final int imageUploadMaxDimension;
     private final FileNameGenerator fileNameGenerator;
-    private final Path directory;
-    private final List<ImageContentAnalyzer> imageContentAnalyzers;
+    private final Path tempDirectory;
+    private final ImageContentValidator imageContentValidator;
 
     GifUploadStrategy(
             ImageUploadProps imageUploadProps,
             FileStorageProps fileStorageProps,
             FileNameGenerator fileNameGenerator,
-            List<ImageContentAnalyzer> imageContentAnalyzers
+            ImageContentValidator imageContentValidator
     ) {
         this.imageUploadMaxDimension = imageUploadProps.maxDimension();
         this.fileNameGenerator = fileNameGenerator;
-        this.directory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.imagesDirectory());
-        this.imageContentAnalyzers = imageContentAnalyzers;
+        this.tempDirectory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.tempImagesDirectory());
+        this.imageContentValidator = imageContentValidator;
     }
 
     @Override
@@ -59,26 +57,26 @@ class GifUploadStrategy implements FileUploadStrategy {
 
     @Override
     public UploadResult upload(MultipartFile file, User user) throws IOException {
-        var inputStream = file.getInputStream();
-        var content = inputStream.readAllBytes();
-
-        for (ImageContentAnalyzer imageContentAnalyzer : imageContentAnalyzers) {
-            if (imageContentAnalyzer.isInvalid(content, SUPPORTED_EXTENSION)) {
-                log.warn("Image content is invalid according to analyzer: {}", imageContentAnalyzer.getName());
-                throw new ImageUploadException("Image content is invalid.");
-            }
-        }
+        var content = file.getInputStream().readAllBytes();
 
         var newFileName = user.id() + "_" + fileNameGenerator.generate() + "." + SUPPORTED_EXTENSION;
-        Path outputPath = directory.resolve(newFileName);
-        if (!Files.exists(outputPath.getParent())) {
-            Files.createDirectories(outputPath.getParent());
-        }
+        Path outputPath = tempDirectory.resolve(newFileName);
+        Files.createDirectories(tempDirectory);
         Files.createFile(outputPath);
 
-        processAnimatedGif(new ByteArrayInputStream(content), outputPath);
+        try {
+            processAnimatedGif(new ByteArrayInputStream(content), outputPath);
+        } catch (RuntimeException e) {
+            Files.deleteIfExists(outputPath);
+            throw e;
+        }
 
-        return new UploadResult(newFileName);
+        return new UploadResult(newFileName, FileStatus.PENDING);
+    }
+
+    @Override
+    public void validate(Path file) throws IOException {
+        imageContentValidator.validate(file, SUPPORTED_EXTENSION);
     }
 
     private void processAnimatedGif(InputStream inputStream, Path outputPath) {

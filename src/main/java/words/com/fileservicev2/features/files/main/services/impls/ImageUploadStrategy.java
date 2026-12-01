@@ -7,21 +7,19 @@ import ua.nure.words.gateway.userctx.User;
 import words.com.fileservicev2.configs.props.FileStorageProps;
 import words.com.fileservicev2.configs.props.ImageUploadProps;
 import words.com.fileservicev2.features.files.main.enums.FileDirectory;
+import words.com.fileservicev2.features.files.main.enums.FileStatus;
 import words.com.fileservicev2.features.files.main.exceptions.ImageUploadException;
 import words.com.fileservicev2.features.files.main.models.UploadResult;
 import words.com.fileservicev2.features.files.main.services.FileNameGenerator;
 import words.com.fileservicev2.features.files.main.services.FileUploadStrategy;
-import words.com.fileservicev2.features.files.main.services.ImageContentAnalyzer;
 import words.com.fileservicev2.features.files.utils.ImageUtils;
 import words.com.fileservicev2.features.shared.utils.AppUtils;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Set;
 
 import static words.com.fileservicev2.features.files.utils.ImageUtils.resizeImage;
@@ -35,19 +33,19 @@ class ImageUploadStrategy implements FileUploadStrategy {
 
     private final int imageUploadMaxDimension;
     private final FileNameGenerator fileNameGenerator;
-    private final Path directory;
-    private final List<ImageContentAnalyzer> imageContentAnalyzers;
+    private final Path tempDirectory;
+    private final ImageContentValidator imageContentValidator;
 
     ImageUploadStrategy(
             ImageUploadProps imageUploadProps,
             FileStorageProps fileStorageProps,
             FileNameGenerator fileNameGenerator,
-            List<ImageContentAnalyzer> imageContentAnalyzers
+            ImageContentValidator imageContentValidator
     ) {
         this.imageUploadMaxDimension = imageUploadProps.maxDimension();
         this.fileNameGenerator = fileNameGenerator;
-        this.directory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.imagesDirectory());
-        this.imageContentAnalyzers = imageContentAnalyzers;
+        this.tempDirectory = Path.of(AppUtils.getFilePrefixByOs() + fileStorageProps.tempImagesDirectory());
+        this.imageContentValidator = imageContentValidator;
     }
 
     @Override
@@ -63,26 +61,19 @@ class ImageUploadStrategy implements FileUploadStrategy {
         }
         BufferedImage resizedImage = resizeImage(image, imageUploadMaxDimension, OUTPUT_QUALITY);
 
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        ImageIO.write(resizedImage, OUTPUT_FORMAT, baos);
-
-        for (ImageContentAnalyzer imageContentAnalyzer : imageContentAnalyzers) {
-            if (imageContentAnalyzer.isInvalid(baos.toByteArray(), OUTPUT_FORMAT)) {
-                log.warn("Image content is invalid according to analyzer: {}", imageContentAnalyzer.getName());
-                throw new ImageUploadException("Image content is invalid.");
-            }
-        }
-
         var newFileName = user.id() + "_" + fileNameGenerator.generate() + "." + OUTPUT_FORMAT;
-        Path outputPath = directory.resolve(newFileName);
-        if (!Files.exists(outputPath.getParent())) {
-            Files.createDirectories(outputPath.getParent());
-        }
+        Path outputPath = tempDirectory.resolve(newFileName);
+        Files.createDirectories(tempDirectory);
         Files.createFile(outputPath);
 
         ImageIO.write(resizedImage, OUTPUT_FORMAT, outputPath.toFile());
 
-        return new UploadResult(newFileName);
+        return new UploadResult(newFileName, FileStatus.PENDING);
+    }
+
+    @Override
+    public void validate(Path file) throws IOException {
+        imageContentValidator.validate(file, OUTPUT_FORMAT);
     }
 
     @Override
