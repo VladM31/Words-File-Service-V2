@@ -1,6 +1,7 @@
 package words.com.fileservicev2.features.files.main.services.impls;
 
 import com.oujingzhou.censor.ImageCensor;
+import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import words.com.fileservicev2.configs.props.FileStorageProps;
@@ -19,8 +20,10 @@ import java.util.Map;
 @Slf4j
 @Component
 class OujingzhouImageContentAnalyzer implements ImageContentAnalyzer {
-
-    private static final List<String> FORBIDDEN_CLASSES = List.of("Porn", "Sexy", "Hentai");
+    private static final List<String> FORBIDDEN_CLASSES = List.of("Porn", "Hentai");
+    // ImageCensor.close() unloads the shared 90 MB model, so one instance lives as long as the application
+    // instead of reloading the model for every image
+    private final ImageCensor censor = new ImageCensor();
 
     private final Path directory;
     private final float minPornProbability;
@@ -41,8 +44,7 @@ class OujingzhouImageContentAnalyzer implements ImageContentAnalyzer {
             fos.write(imageBytes);
         }
 
-        try (ImageCensor censor = new ImageCensor();
-             AutoCloseable fileDelete = tempFile::delete) {
+        try (AutoCloseable fileDelete = tempFile::delete) {
 
             // Предполагаем, что predict возвращает Map с вероятностями классов
             Map<String, Float> predictions = censor.predict(tempFile.getAbsolutePath());
@@ -61,8 +63,14 @@ class OujingzhouImageContentAnalyzer implements ImageContentAnalyzer {
         }
     }
 
+
     @Override
     public String getName() {
         return "Oujingzhou";
+    }
+
+    @PreDestroy
+    void close() {
+        censor.close();
     }
 }
