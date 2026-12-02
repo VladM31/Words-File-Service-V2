@@ -4,6 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "schedulers")
 public record SchedulersProps(
-        String deleteFilesCron
+        String deleteFilesCron,
+        String validateFilesCron
 ) {
 }
