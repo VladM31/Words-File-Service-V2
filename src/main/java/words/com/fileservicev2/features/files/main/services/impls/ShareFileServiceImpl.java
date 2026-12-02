@@ -7,6 +7,7 @@ import org.springframework.util.CollectionUtils;
 import words.com.fileservicev2.features.files.db.daos.FileMetadataDao;
 import words.com.fileservicev2.features.files.db.entities.FileMetadataEntity;
 import words.com.fileservicev2.features.files.db.searches.FileMetadataSearch;
+import words.com.fileservicev2.features.files.main.enums.FileStatus;
 import words.com.fileservicev2.features.files.main.mappers.FileMetadataMapper;
 import words.com.fileservicev2.features.files.main.models.ImportFilter;
 import words.com.fileservicev2.features.files.main.models.ShareLink;
@@ -35,6 +36,7 @@ class ShareFileServiceImpl implements ShareFileService {
         var search = FileMetadataSearch.builder()
                 .ownerId(link.user().id())
                 .fileNames(link.filenames())
+                .status(FileStatus.DONE)
                 .build();
         var metadataEntities = fileMetadataDao.findBy(search);
         if (CollectionUtils.isEmpty(metadataEntities)) {
@@ -70,6 +72,7 @@ class ShareFileServiceImpl implements ShareFileService {
     private java.util.Optional<FileMetadataEntity> findByFilename(String filename) {
         var search = FileMetadataSearch.builder()
                 .fileName(filename)
+                .status(FileStatus.DONE)
                 .build();
 
         return fileMetadataDao.findBy(search, Pageable.ofSize(1))
