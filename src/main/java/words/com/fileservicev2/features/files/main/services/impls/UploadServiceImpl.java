@@ -35,7 +35,7 @@ class UploadServiceImpl implements UploadService {
 
         var result = findStrategy(fileName).upload(file, user);
         fileMetadataDao.save(fileMetadataMapper.toEntity(result, user));
-        log.info("File uploaded: {}", result.fileName());
+        log.info("File uploaded: {}, status: {}", result.fileName(), result.status());
 
         return result;
     }

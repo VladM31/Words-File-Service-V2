@@ -31,19 +31,19 @@ public class MainConfig {
     private static final String BEARER_SCHEME = "bearerAuth";
     private static final String VALIDATION_THREAD_PREFIX = "file-validation-";
 
+    // a single thread: files are validated one by one
     @Bean(FILE_VALIDATION_EXECUTOR)
-    public ThreadPoolTaskExecutor fileValidationExecutor(FileValidationProps props) {
+    public ThreadPoolTaskExecutor fileValidationExecutor() {
         var executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(props.threads());
-        executor.setMaxPoolSize(props.threads());
-        executor.setQueueCapacity(props.queueCapacity());
+        executor.setCorePoolSize(1);
+        executor.setMaxPoolSize(1);
         executor.setThreadNamePrefix(VALIDATION_THREAD_PREFIX);
         executor.setWaitForTasksToCompleteOnShutdown(true);
         return executor;
     }
 
-    // Spring Boot backs off its own executor when another one exists, so the default one for plain @Async is
-    // declared explicitly; otherwise schedulers would run on the validation pool.
+    // Spring Boot backs off its own executor when another one exists, so the default one for plain @Async
+    // (other schedulers) is declared explicitly and stays separate from the validation thread.
     @Bean({TaskExecutionAutoConfiguration.APPLICATION_TASK_EXECUTOR_BEAN_NAME, "taskExecutor"})
     public ThreadPoolTaskExecutor applicationTaskExecutor(ThreadPoolTaskExecutorBuilder builder) {
         return builder.build();
